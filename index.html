@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ruleta UE — Eliminación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="https://flagcdn.io/flags/4x3/eu.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="welcome-modal" id="welcomeModal" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDescription">
+    <div class="welcome-content">
+        <button class="welcome-close" id="welcomeClose" aria-label="Cerrar instrucciones">×</button>
+        <img class="welcome-flag" src="https://flagcdn.io/flags/4x3/eu.svg" width="64" height="48" alt="European Union">
+        <p class="welcome-kicker">Bienvenido</p>
+        <h2 id="welcomeTitle">¿Cómo funciona la ruleta?</h2>
+        <div class="welcome-steps" id="welcomeDescription">
+            <p><strong>1.</strong> Elige cuántas personas participan y escribe sus nombres.</p>
+            <p><strong>2.</strong> Pulsa «Girar la ruleta» cuando llegue tu turno.</p>
+            <p><strong>3.</strong> El país señalado se elimina y el turno pasa al siguiente participante.</p>
+            <p><strong>4.</strong> Continúa hasta que quede un único país. Puedes pulsar un país restante para consultar su ficha.</p>
+        </div>
+        <button class="welcome-start" id="welcomeContinue" type="button">Entendido</button>
+    </div>
+</div>
+<section class="setup-screen" id="setupScreen">
+    <div class="setup-card">
+        <img class="setup-flag" src="https://flagcdn.io/flags/4x3/eu.svg" width="64" height="48" alt="European Union">
+        <p class="setup-kicker">Ruleta UE</p>
+        <h1>Configurar partida</h1>
+        <p class="setup-description">Añade a las personas que participarán en la eliminación.</p>
+        <label class="setup-label" for="participantCount">¿Cuántas personas participan?</label>
+        <select class="count-input" id="participantCount" aria-label="Número de participantes">
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4" selected>4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+            <option value="8">8</option>
+            <option value="9">9</option>
+            <option value="10">10</option>
+            <option value="11">11</option>
+            <option value="12">12</option>
+            <option value="13">13</option>
+            <option value="14">14</option>
+            <option value="15">15</option>
+            <option value="16">16</option>
+            <option value="17">17</option>
+            <option value="18">18</option>
+            <option value="19">19</option>
+            <option value="20">20</option>
+        </select>
+        <div class="name-fields" id="nameFields"></div>
+        <p class="setup-error" id="setupError" role="alert"></p>
+        <button class="start-button" id="startGame" type="button">Comenzar</button>
+    </div>
+</section>
+
+<div class="game-screen is-hidden" id="gameScreen">
+    <div class="layout">
+        <aside class="sidebar eliminated-panel">
+            <div class="sidebar-heading">
+                <h2>Eliminados</h2>
+                <span class="sidebar-count" id="eliminatedCount">0</span>
+            </div>
+            <ul id="history"><li class="empty">Aún no hay eliminados</li></ul>
+        </aside>
+
+        <main class="main">
+            <h1><img class="eu-flag-title" src="https://flagcdn.io/flags/4x3/eu.svg" width="40" height="30" alt="European Union"> Ruleta de países de la Unión Europea</h1>
+            <div class="subtitle">Modo eliminación — gira hasta que quede un único país</div>
+            <div class="stage" id="stage">Ronda inicial · 27 países</div>
+
+            <div class="wheel-shell">
+                <div class="pointer"></div>
+                <div class="wheel-container">
+                    <div class="wheel-glow"></div>
+                    <div class="hub"><img class="eu-flag-center" src="https://flagcdn.io/flags/4x3/eu.svg" width="80" height="60" alt="European Union"></div>
+                    <canvas id="wheel" width="680" height="680"></canvas>
+                </div>
+            </div>
+        </main>
+
+        <aside class="sidebar remaining-panel">
+            <div class="sidebar-heading">
+                <h2>Restantes</h2>
+                <span class="sidebar-count" id="remainingPanelCount">27</span>
+            </div>
+            <p class="sidebar-help">Pulsa un país para ver su ficha</p>
+            <ul id="remainingList"></ul>
+        </aside>
+
+        <div class="controls">
+            <button id="spin">Girar la ruleta</button>
+            <button id="shuffle" type="button" aria-label="Aleatorizar países" title="Aleatorizar países">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 3h5v5"></path>
+                    <path d="M4 20 21 3"></path>
+                    <path d="M21 16v5h-5"></path>
+                    <path d="M15 15 21 21"></path>
+                    <path d="M4 4l5 5"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="eliminated-indicator" id="eliminatedIndicator" aria-live="polite">
+            Eliminado: <strong>—</strong>
+        </div>
+        <div class="turn-indicator">Turno de: <strong id="currentPlayer"></strong></div>
+    </div>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalName">
+    <div class="modal-content" id="modalContent">
+        <button class="modal-close" id="modalClose" aria-label="Cerrar ficha">×</button>
+        <div class="modal-nav">
+            <button class="modal-arrow" id="modalPrev" aria-label="País anterior">←</button>
+            <img class="flag" id="modalFlag" src="https://flagcdn.com/80x60/es.png" srcset="https://flagcdn.com/160x120/es.png 2x, https://flagcdn.com/240x180/es.png 3x" width="80" height="60" alt="Bandera de España">
+            <button class="modal-arrow" id="modalNext" aria-label="País siguiente">→</button>
+        </div>
+        <p class="modal-tag" id="modalTag">🎯 País restante</p>
+        <h2 id="modalName">País</h2>
+        <div class="country-details">
+            <div class="detail-card"><span class="detail-icon">🏛️</span><div><span class="detail-label">Capital</span><strong id="modalCapital">—</strong></div></div>
+            <div class="detail-card"><span class="detail-icon">👥</span><div><span class="detail-label">Población</span><strong id="modalPopulation">—</strong></div></div>
+            <div class="detail-card detail-wide"><span class="detail-icon">📍</span><div><span class="detail-label">Monumento o lugar icónico</span><strong id="modalLandmark">—</strong></div></div>
+            <div class="detail-card detail-wide"><span class="detail-icon">💡</span><div><span class="detail-label">Dato curioso</span><strong id="modalFact">—</strong></div></div>
+        </div>
+        <button class="modal-continue" id="modalContinue">Continuar</button>
+    </div>
+</div>
+
+<div class="milestone-modal" id="milestoneModal" role="dialog" aria-modal="true" aria-labelledby="milestoneTitle">
+    <div class="milestone-content">
+        <button class="milestone-close" id="milestoneClose" aria-label="Cerrar">×</button>
+        <p class="milestone-kicker">Hito alcanzado</p>
+        <h2 id="milestoneTitle">¡Quedan países!</h2>
+        <p class="milestone-last" id="milestoneLast"></p>
+        <div class="milestone-list-wrap">
+            <p class="milestone-list-label">Países que quedan</p>
+            <ul class="milestone-list" id="milestoneList"></ul>
+        </div>
+        <div class="milestone-progress">
+            <span id="milestoneProgressText"></span>
+            <div class="milestone-progress-track"><div class="milestone-progress-fill" id="milestoneProgressFill"></div></div>
+        </div>
+        <button class="milestone-continue" id="milestoneContinue">Continuar</button>
+    </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
