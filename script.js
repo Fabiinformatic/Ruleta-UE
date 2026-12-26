@@ -115,6 +115,7 @@ let lastEliminated = "";
 let pointerAngle = 0;
 let pointerVelocity = 0;
 let pointerSettling = false;
+let pointerPhysicsFrame = 0;
 
 function drawWheel(){
     const size = canvas.width;
@@ -368,11 +369,20 @@ function startPointerPhysics(){
             pointerSettling = false;
             return;
         }
-
-        requestAnimationFrame(step);
+        pointerPhysicsFrame = requestAnimationFrame(step);
     };
+    pointerPhysicsFrame = requestAnimationFrame(step);
+}
 
-    requestAnimationFrame(step);
+function stopPointerMotion(){
+    if(pointerPhysicsFrame){
+        cancelAnimationFrame(pointerPhysicsFrame);
+        pointerPhysicsFrame = 0;
+    }
+    pointerSettling = false;
+    pointerAngle = 0;
+    pointerVelocity = 0;
+    if(pointer) pointer.style.transform = "translateX(-50%) rotate(0deg)";
 }
 
 function playTick(intensity = 1){
@@ -657,6 +667,7 @@ function fillModal(country, status){
 }
 
 function showModal(country, status = "remaining"){
+    stopPointerMotion();
     modalIndex = countries.indexOf(country);
     const sources = flagSources(country, 80, 60);
     const preload = new Image();
