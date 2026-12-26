@@ -660,12 +660,15 @@ function showModal(country, status = "remaining"){
     modalIndex = countries.indexOf(country);
     const sources = flagSources(country, 80, 60);
     const preload = new Image();
+    let opened = false;
     preload.onload = openModal;
     preload.onerror = openModal;
     preload.src = sources.src;
     if(preload.complete) openModal();
 
     function openModal(){
+        if(opened) return;
+        opened = true;
         fillModal(country, status);
         modalContent.classList.toggle("simple-result", status !== "remaining");
         const arrowsDisabled = countries.length <= 1;
