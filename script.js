@@ -631,11 +631,8 @@ function fillModal(country, status){
     if(!data) return;
     modalCountry = country;
     const sources = flagSources(country, 80, 60);
-    modalFlag.src = sources.src;
-    modalFlag.srcset = sources.srcset;
     modalFlag.width = 80;
     modalFlag.height = 60;
-    modalFlag.alt = `Bandera de ${country}`;
     modalName.textContent = country;
     modalCapital.textContent = data.capital;
     modalPopulation.textContent = data.population;
@@ -652,16 +649,30 @@ function fillModal(country, status){
     } else {
         modalTag.textContent = "🎯 País restante";
     }
+    modalFlag.removeAttribute("src");
+    modalFlag.removeAttribute("srcset");
+    modalFlag.src = sources.src;
+    modalFlag.srcset = sources.srcset;
+    modalFlag.alt = `Bandera de ${country}`;
 }
 
 function showModal(country, status = "remaining"){
     modalIndex = countries.indexOf(country);
-    fillModal(country, status);
-    modalContent.classList.toggle("simple-result", status !== "remaining");
-    const arrowsDisabled = countries.length <= 1;
-    modalPrev.disabled = arrowsDisabled;
-    modalNext.disabled = arrowsDisabled;
-    modal.classList.add("show");
+    const sources = flagSources(country, 80, 60);
+    const preload = new Image();
+    preload.onload = openModal;
+    preload.onerror = openModal;
+    preload.src = sources.src;
+    if(preload.complete) openModal();
+
+    function openModal(){
+        fillModal(country, status);
+        modalContent.classList.toggle("simple-result", status !== "remaining");
+        const arrowsDisabled = countries.length <= 1;
+        modalPrev.disabled = arrowsDisabled;
+        modalNext.disabled = arrowsDisabled;
+        modal.classList.add("show");
+    }
 }
 
 function navigateModal(direction){
